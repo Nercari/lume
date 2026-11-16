@@ -1,0 +1,49 @@
+{
+  "purpose": "N103 candidate carried onto merged #62 base inside the guest; no push, merge, publication or installation",
+  "plugin_variant": "lume-workspace (ChatGPT workspace)",
+  "base_sha": "d2d5696b0fe803b4f247a187455e5590522d3a0d",
+  "branch": "claude/lume-n103-candidate",
+  "cherry_picked_from": "695de03d401e1b53492a53586124ce8f78834bf1",
+  "candidate_commit_sha": "d7f56d16a61f3ec553705ee74ec22c308c274b5c",
+  "candidate_tree_sha": "b12413bc4592637ddb0cf1bf762e5d184b3809e4",
+  "cherry_pick_conflicts": "none; patch-id of the new commit equals patch-id of 695de03",
+  "evidence": [
+    {
+      "item": "D1 four-option outcome menu",
+      "file": "plugins/lume-workspace/skills/jef-director/references/contrato.md",
+      "line": 9,
+      "quote": "a seção fixa “3 Posição a ser adotada”, com o menu numerado: 1 dar provimento; 2 negar provimento; 3 dar provimento parcial; 4 posição fornecida pelo usuário."
+    },
+    {
+      "item": "D2 pode seguir delegates the outcome",
+      "file": "plugins/lume-workspace/skills/jef-director/references/contrato.md",
+      "line": 9,
+      "quote": "Responder “pode seguir” ao menu da posição delega a escolha ao Lume, que decide o resultado pelos autos e redige o voto; essa delegação vale só para esse menu."
+    },
+    {
+      "item": "D3 neutral JEF-V1 below 3 votos",
+      "file": "plugins/lume-workspace/skills/jef-director/references/profiles.md",
+      "line": 5,
+      "quote": "Perfil que dependeria de inferir menos de 3 votos não se aplica: usar JEF-V1 neutro."
+    }
+  ],
+  "tests": [
+    {
+      "command": "node --test --test-reporter=spec plugins/test/workspace.test.mjs",
+      "exit": 0,
+      "output": "✔ both manifests agree and the version is the manifest version (1.355758ms)\n✔ every skill has frontmatter and every referenced file exists (2.960867ms)\n✔ public repo scrub: plugin files and tests carry no Drive/Docs URLs, identifiers, emails, phones or personal names (166.07274ms)\n✔ hashed name check flags a name in any case, accent or order, and nothing else (0.204953ms)\n✔ lume_check.py passes and fails as documented (93.460214ms)\n✔ the existing PJe plugin is untouched by this package (0.351967ms)\nℹ tests 6\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 319.161442\n"
+    },
+    {
+      "command": "node --test --test-reporter=spec plugins/test/claude.test.mjs plugins/test/format.test.mjs plugins/test/plugin.test.mjs plugins/test/public.test.mjs",
+      "exit": 0,
+      "output": "✔ PORT: committed lume-claude equals a fresh build from lume-workspace (41.11596ms)\n✔ PORT: scripts and references stay identical to the source, except documented edits (1.111955ms)\n✔ PORT: manifest is minimal and the plugin has no MCP, hooks or bin/ (0.251905ms)\n✔ IMPROVEMENT (Chat): each skill is self-contained, with SKILL.md-relative paths and no ${CLAUDE_*} variables (5.808823ms)\n✔ IMPROVEMENT (Chat): every C<n> label, contrato and jef-director citation resolves inside the same skill folder (8.025687ms)\n✔ IMPROVEMENT (Chat): tools.md carries the sandbox preflight and the profile note keeps Chat persistence honest (0.159998ms)\n✔ IMPROVEMENT (Chat): upload limits: at most 5000 files and 200 MB, one .claude-plugin/plugin.json, no bin/ (4.442077ms)\n✔ PORT: one version everywhere it is machine-read; the source LEIA-ME title is kept as shipped (0.266635ms)\n✔ lume-claude passes the public scrub (161.895482ms)\n✔ claude plugin validate --strict passes when the CLI is installed (358.549893ms)\n✔ formato.md is the shared reader contract (3.046041ms)\n✔ manifest fields and lengths (4.637977ms)\n✔ every skill has name and description (3.087909ms)\n✔ every referenced file exists (5.088706ms)\n✔ scrub forbids drive urls, maintenance ids, and identifiers (8.229028ms)\n✔ published method keeps modules and drops maintenance (3.58183ms)\n✔ vision reads a page image and the plugin does not OCR (3.681249ms)\n✔ jef-work clicks the Lume button and names no model (0.899721ms)\n✔ logo is a generated 512 square png (5.386727ms)\n✔ tree size stays small and the zip builds in order (41.035002ms)\n✔ public zip is deterministic and lists every file (39.596597ms)\n✔ public build carries no private style or installer (1.207812ms)\n✔ public build carries no identifiers (3.327998ms)\n✔ manifest meets the directory listing limits (4.906427ms)\n✔ every public skill has frontmatter and every referenced file exists (1.894351ms)\nℹ tests 25\nℹ suites 0\nℹ pass 25\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 910.373635\n",
+      "note": "install.test.mjs not run: no installation"
+    }
+  ],
+  "patch": {
+    "path": "/home/pilot/lume-n103-candidate.patch",
+    "sha256": "1d8743c642baf37e6f4b03a552a53425e685baf000338ec9a4cd1801ee81eec9",
+    "command": "git format-patch -1 --stdout",
+    "covers": "candidate commit only; the receipt commit is not in the patch"
+  }
+}
