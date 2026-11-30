@@ -15,9 +15,20 @@ export function failedTitle(reason) {
 
 export const SESSION_EXPIRED_TEXT = 'A sessão do PJe expirou. Entre de novo no PJe e reinicie o estudo.';
 
-// A study that stopped on an expired session must not publish the partial case as ready.
-export function expiredStop(done) {
-  return done?.status === 'stopped' && done.stopReason === 'session_expired' ? SESSION_EXPIRED_TEXT : null;
+// A stopped study must not publish the partial case as ready: each collectCase
+// stop reason publishes nothing, and this text becomes the failure line.
+export const STOP_REASON_TEXT = {
+  session_expired: SESSION_EXPIRED_TEXT,
+  incompatible_layout: 'Layout do PJe não reconhecido. A leitura parou com segurança.',
+  invalidated: 'O processo ou a navegação mudou. O trabalho anterior foi descartado.',
+  inventory_changed: 'A lista de documentos mudou durante a leitura. Reinicie a leitura.',
+  stopped_by_user: 'Leitura interrompida.',
+  error: 'A leitura falhou.',
+};
+
+export function studyStop(done) {
+  if (done?.status !== 'stopped') return null;
+  return STOP_REASON_TEXT[done.stopReason] ?? STOP_REASON_TEXT.error;
 }
 
 export function readyTitle({ documents = 0, gaps = 0, part = 1, total = 1 } = {}) {
