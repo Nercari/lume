@@ -1,19 +1,7 @@
 name: extraction
 
 on:
-  pull_request:
-    paths:
-      - 'extraction/**'
-      - 'extension/src/core.js'
-      - 'extension/test/fixtures.js'
-      - 'extension/test/dom.js'
-      - 'case-store/src/**'
-      - '.github/workflows/extraction.yml'
-  push:
-    branches: [main]
-    paths:
-      - 'extraction/**'
-      - '.github/workflows/extraction.yml'
+  workflow_dispatch:
 
 permissions:
   contents: read

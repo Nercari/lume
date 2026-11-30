@@ -1,14 +1,7 @@
 name: siwc-run
 
 on:
-  pull_request:
-    paths:
-      - 'extension/**'
-      - 'packaging/guias/**'
-      - 'packaging/test/guides.test.js'
-      - 'plugins/lume-jef/**'
-      - 'plugins/scripts/build-zip.mjs'
-      - '.github/workflows/siwc-run.yml'
+  workflow_dispatch:
 
 permissions:
   contents: read

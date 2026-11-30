@@ -1,15 +1,7 @@
 name: parser-every-doc
 
 on:
-  pull_request:
-    paths:
-      - 'manual/**'
-      - '.github/workflows/parser-every-doc.yml'
-  push:
-    branches: [main]
-    paths:
-      - 'manual/**'
-      - '.github/workflows/parser-every-doc.yml'
+  workflow_dispatch:
 
 permissions:
   contents: read

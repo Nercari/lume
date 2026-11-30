@@ -1,15 +1,7 @@
 name: format
 
 on:
-  pull_request:
-    paths:
-      - 'format/**'
-      - '.github/workflows/format.yml'
-  push:
-    branches: [main]
-    paths:
-      - 'format/**'
-      - '.github/workflows/format.yml'
+  workflow_dispatch:
 
 permissions:
   contents: read

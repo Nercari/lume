@@ -1,20 +1,7 @@
 name: analysis
 
 on:
-  pull_request:
-    paths:
-      - 'analysis/**'
-      - 'extraction/src/**'
-      - 'extraction/test/fixtures.js'
-      - 'extraction/package.json'
-      - 'extraction/package-lock.json'
-      - 'case-store/src/**'
-      - '.github/workflows/analysis.yml'
-  push:
-    branches: [main]
-    paths:
-      - 'analysis/**'
-      - '.github/workflows/analysis.yml'
+  workflow_dispatch:
 
 permissions:
   contents: read

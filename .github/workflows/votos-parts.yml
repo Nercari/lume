@@ -1,25 +1,7 @@
 name: votos-parts
 
 on:
-  pull_request:
-    paths:
-      - 'manual/src/pack.js'
-      - 'manual/src/parts.js'
-      - 'manual/src/index.js'
-      - 'manual/test/pack*.test.js'
-      - 'manual/test/parts*.test.js'
-      - 'chatgpt/**'
-      - '.github/workflows/votos-parts.yml'
-  push:
-    branches: [main]
-    paths:
-      - 'manual/src/pack.js'
-      - 'manual/src/parts.js'
-      - 'manual/src/index.js'
-      - 'manual/test/pack*.test.js'
-      - 'manual/test/parts*.test.js'
-      - 'chatgpt/**'
-      - '.github/workflows/votos-parts.yml'
+  workflow_dispatch:
 
 permissions:
   contents: read

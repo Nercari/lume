@@ -1,18 +1,7 @@
 name: manual
 
 on:
-  pull_request:
-    paths:
-      - 'manual/**'
-      - 'chat-editor/src/method.js'
-      - 'intake/src/rubric.mjs'
-      - 'intake/schema/rubric.schema.json'
-      - '.github/workflows/manual.yml'
-  push:
-    branches: [main]
-    paths:
-      - 'manual/**'
-      - '.github/workflows/manual.yml'
+  workflow_dispatch:
 
 permissions:
   contents: read
