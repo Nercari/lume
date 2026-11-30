@@ -13,6 +13,13 @@ export function failedTitle(reason) {
   return `Lume: falhou · ${short}`;
 }
 
+export const SESSION_EXPIRED_TEXT = 'A sessão do PJe expirou. Entre de novo no PJe e reinicie o estudo.';
+
+// A study that stopped on an expired session must not publish the partial case as ready.
+export function expiredStop(done) {
+  return done?.status === 'stopped' && done.stopReason === 'session_expired' ? SESSION_EXPIRED_TEXT : null;
+}
+
 export function readyTitle({ documents = 0, gaps = 0, part = 1, total = 1 } = {}) {
   return `Lume: pronto · ${documents} docs · ${gaps} lacunas · parte ${part} de ${total}`;
 }

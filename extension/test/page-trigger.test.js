@@ -5,7 +5,9 @@ import {
   DOCUMENT_PAUSE_MS,
   STUDY_BUTTON_ID,
   STUDY_BUTTON_LABEL,
+  SESSION_EXPIRED_TEXT,
   createViewStore,
+  expiredStop,
   failedTitle,
   holdCaseView,
   readyTitle,
@@ -57,4 +59,15 @@ test('the content script injects the fixed button and study does not attach', ()
   const ci = readFileSync(new URL('../../scripts/ci-test-package.sh', import.meta.url), 'utf8');
   assert.match(ci, /npx playwright-core install chromium/);
   assert.equal(/npx playwright-core install[^\n]*--with-deps/.test(ci), false);
+});
+
+test('a study that stopped on an expired session is not published as a ready case', () => {
+  assert.equal(expiredStop({ status: 'stopped', stopReason: 'session_expired' }), SESSION_EXPIRED_TEXT);
+  assert.equal(expiredStop({ status: 'complete', stopReason: null }), null);
+  assert.equal(expiredStop({ status: 'stopped', stopReason: 'stopped_by_user' }), null);
+  const study = readFileSync(new URL('../src/study.js', import.meta.url), 'utf8');
+  const guard = study.indexOf('expiredStop(msg)');
+  assert.ok(guard > 0, 'study.js must call expiredStop');
+  assert.ok(guard < study.indexOf('processCollected(bundle'), 'the guard runs before the case is processed');
+  assert.ok(guard < study.indexOf("type: 'view'"), 'the guard runs before the view is published');
 });
