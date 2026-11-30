@@ -4,7 +4,7 @@ import { collectCase, DOCUMENT_FETCH_LIMIT } from '../src/collect.js';
 import { PROFILES } from '../src/profile.js';
 import { URL_RULE_IDS } from '../src/url-rules.js';
 import { doc, el } from './dom.js';
-import { ORIGIN, listPage, page1, page2, row, PAGE1, PAGE2 } from './fixtures.js';
+import { ORIGIN, listPage, loginPage, page1, page2, row, PAGE1, PAGE2 } from './fixtures.js';
 
 function bytesOf(text) {
   return new TextEncoder().encode(text);
@@ -240,4 +240,17 @@ test('an abort in the first wave starts no further wave', async () => {
   assert.equal(result.status, 'stopped');
   assert.equal(result.stopReason, 'stopped_by_user');
   assert.ok(calls <= DOCUMENT_FETCH_LIMIT, `no second wave: ${calls} fetches`);
+});
+
+test('an expired session stops the study: a login page in place of a document is never kept as a document', async () => {
+  const start = listPage({ current: 1, total: 1, rows: [row('D1'), row('D2'), row('D3')] });
+  const t = transport({
+    [`${ORIGIN}/pje/doc?id=D2`]: () => ({ status: 200, contentType: 'text/html', doc: loginPage(), bytes: bytesOf('<form id="loginForm"></form>') }),
+  });
+  const kept = [];
+  const result = await collectCase({ startDoc: start, startUrl: PAGE1, fetchBytes: t.fetchBytes, pauseMs: 0, onDocument: async (d) => kept.push(d.id) });
+  assert.equal(result.status, 'stopped');
+  assert.equal(result.stopReason, 'session_expired');
+  assert.ok(!kept.includes('D2'), 'login page kept as D2');
+  assert.ok(!result.items.some((item) => item.state === 'processed' && item.id === 'D2'));
 });
