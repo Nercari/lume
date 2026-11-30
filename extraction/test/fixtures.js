@@ -3,8 +3,9 @@
 import { deflateSync } from 'node:zlib';
 
 // Builds a valid one-font PDF. pages: array of pages, each an array of text lines, or
-// { lines, scan: true } for a page-sized image under the lines (a stamped scan: the lines are
-// only the footer). An empty page has no text layer, like a scanned page.
+// { lines, scan } for a page-sized image under the lines (a stamped scan: the lines are only the
+// footer). scan: true paints it with the page's own matrix; 'form' puts the scale in a form
+// XObject /Matrix. An empty page has no text layer, like a scanned page.
 export function makePdf(pages) {
   const objs = [];
   const add = (body) => objs.push(body) && objs.length;
@@ -19,8 +20,15 @@ export function makePdf(pages) {
     if (!Array.isArray(pg) && pg.scan) {
       const z = deflateSync(Buffer.alloc(8 * 8));
       const img = add(`<< /Type /XObject /Subtype /Image /Width 8 /Height 8 /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /FlateDecode /Length ${z.length} >>\nstream\n${z.toString('latin1')}\nendstream`);
-      xobj = `/XObject << /Im1 ${img} 0 R >>`;
-      paint = 'q 612 0 0 792 0 0 cm /Im1 Do Q\n';
+      if (pg.scan === 'form') {
+        const body = 'q 1 0 0 1 0 0 cm /Im1 Do Q';
+        const form = add(`<< /Type /XObject /Subtype /Form /BBox [0 0 1 1] /Matrix [612 0 0 792 0 0] /Resources << /XObject << /Im1 ${img} 0 R >> >> /Length ${body.length} >>\nstream\n${body}\nendstream`);
+        xobj = `/XObject << /Fm1 ${form} 0 R >>`;
+        paint = '/Fm1 Do\n';
+      } else {
+        xobj = `/XObject << /Im1 ${img} 0 R >>`;
+        paint = 'q 612 0 0 792 0 0 cm /Im1 Do Q\n';
+      }
     }
     const ops = paint + lines.map((l, i) => `BT /F1 12 Tf 72 ${720 - i * 20} Td (${l.replace(/[()\\]/g, '\\$&')}) Tj ET`).join('\n');
     const content = add(`<< /Length ${Buffer.byteLength(ops)} >>\nstream\n${ops}\nendstream`);

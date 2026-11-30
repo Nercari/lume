@@ -66,7 +66,7 @@ const IMAGE_OPS = new Set([OPS.paintImageXObject, OPS.paintInlineImageXObject, O
 const mul = (m, n) => [m[0] * n[0] + m[2] * n[1], m[1] * n[0] + m[3] * n[1], m[0] * n[2] + m[2] * n[3], m[1] * n[2] + m[3] * n[3], m[0] * n[4] + m[2] * n[5] + m[4], m[1] * n[4] + m[3] * n[5] + m[5]];
 
 // True when one painted image covers most of the page. Tracks the current transform matrix through
-// save/restore/transform; an image paints into the unit square of that matrix.
+// save/restore/transform and each form XObject's /Matrix; an image paints into the unit square of that matrix.
 async function hasPageImage(pdfPage) {
   const { fnArray, argsArray } = await pdfPage.getOperatorList();
   const [x0, y0, x1, y1] = pdfPage.view;
@@ -77,6 +77,8 @@ async function hasPageImage(pdfPage) {
     if (fn === OPS.save) stack.push(ctm);
     else if (fn === OPS.restore) ctm = stack.pop() ?? ctm;
     else if (fn === OPS.transform) ctm = mul(ctm, argsArray[i]);
+    else if (fn === OPS.paintFormXObjectBegin) (stack.push(ctm), ctm = argsArray[i][0] ? mul(ctm, argsArray[i][0]) : ctm);
+    else if (fn === OPS.paintFormXObjectEnd) ctm = stack.pop() ?? ctm;
     else if (IMAGE_OPS.has(fn) && Math.abs(ctm[0] * ctm[3] - ctm[1] * ctm[2]) >= IMAGE_PAGE_SHARE * (x1 - x0) * (y1 - y0)) return true;
   }
   return false;
@@ -141,7 +143,13 @@ async function extractFile(item, file, ctx) {
         if (p.passages.length) {
           out.pages.push(p);
           // A stamped scan keeps only its footer as text. Keep that text and say the body may be missing.
-          if (p.text.length < SPARSE_TEXT_CHARS && await hasPageImage(pdfPage)) out.gaps.push(gap(docId, version, n, 'text_layer_partial', 'page is mostly an image; its text layer may not hold the body'));
+          if (p.text.length < SPARSE_TEXT_CHARS) {
+            try {
+              if (await hasPageImage(pdfPage)) out.gaps.push(gap(docId, version, n, 'text_layer_partial', 'page is mostly an image; its text layer may not hold the body'));
+            } catch (e) {
+              out.gaps.push(gap(docId, version, n, 'text_layer_partial', `image check failed: ${e?.name ?? 'error'}; the body may exist only as an image`));
+            }
+          }
           continue;
         }
       } catch (e) {
