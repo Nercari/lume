@@ -1,6 +1,6 @@
 // Extraction core (#2). Every readable passage carries its provenance; everything else becomes
 // an explicit gap record. One document's failure never touches another document's result.
-import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
+import { getDocument, OPS } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { recognize, DEFAULT_THRESHOLD } from './ocr.js';
 
 export const GAP_REASONS = Object.freeze([
@@ -15,6 +15,7 @@ export const GAP_REASONS = Object.freeze([
   'ocr_failed', // the OCR engine threw on a page
   'page_count_mismatch', // the file has fewer pages than the inventory expects
   'extraction_error', // an unexpected error inside Lume's extractor for this document
+  'text_layer_partial', // a page-sized image with little text: the body may exist only as the image
   'excluded_from_transmission', // policy keeps this text out of model calls
 ]);
 
@@ -55,6 +56,30 @@ async function pdfTextLines(pdfPage) {
     text: i.str,
     region: [i.transform[4], i.transform[5], i.width, i.height],
   }));
+}
+
+// shortcut: uncalibrated; set both from real scans (#3, #14). A page whose image covers at least
+// IMAGE_PAGE_SHARE of the page and whose text layer is under SPARSE_TEXT_CHARS is "image-backed".
+const IMAGE_PAGE_SHARE = 0.5;
+const SPARSE_TEXT_CHARS = 300;
+const IMAGE_OPS = new Set([OPS.paintImageXObject, OPS.paintInlineImageXObject, OPS.paintImageMaskXObject]);
+const mul = (m, n) => [m[0] * n[0] + m[2] * n[1], m[1] * n[0] + m[3] * n[1], m[0] * n[2] + m[2] * n[3], m[1] * n[2] + m[3] * n[3], m[0] * n[4] + m[2] * n[5] + m[4], m[1] * n[4] + m[3] * n[5] + m[5]];
+
+// True when one painted image covers most of the page. Tracks the current transform matrix through
+// save/restore/transform; an image paints into the unit square of that matrix.
+async function hasPageImage(pdfPage) {
+  const { fnArray, argsArray } = await pdfPage.getOperatorList();
+  const [x0, y0, x1, y1] = pdfPage.view;
+  let ctm = [1, 0, 0, 1, 0, 0];
+  const stack = [];
+  for (let i = 0; i < fnArray.length; i++) {
+    const fn = fnArray[i];
+    if (fn === OPS.save) stack.push(ctm);
+    else if (fn === OPS.restore) ctm = stack.pop() ?? ctm;
+    else if (fn === OPS.transform) ctm = mul(ctm, argsArray[i]);
+    else if (IMAGE_OPS.has(fn) && Math.abs(ctm[0] * ctm[3] - ctm[1] * ctm[2]) >= IMAGE_PAGE_SHARE * (x1 - x0) * (y1 - y0)) return true;
+  }
+  return false;
 }
 
 async function ocrPage(ctx, docId, version, page, image) {
@@ -115,6 +140,8 @@ async function extractFile(item, file, ctx) {
         const p = buildPage(docId, version, n, await pdfTextLines(pdfPage), 'pdf-text');
         if (p.passages.length) {
           out.pages.push(p);
+          // A stamped scan keeps only its footer as text. Keep that text and say the body may be missing.
+          if (p.text.length < SPARSE_TEXT_CHARS && await hasPageImage(pdfPage)) out.gaps.push(gap(docId, version, n, 'text_layer_partial', 'page is mostly an image; its text layer may not hold the body'));
           continue;
         }
       } catch (e) {
