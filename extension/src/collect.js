@@ -9,7 +9,7 @@
 import { sameOriginDocuments } from './calibrate.js';
 import { parseListPage, Stop } from './core.js';
 import { DOCUMENT_PAUSE_MS } from './page-trigger.js';
-import { safeQueryAll } from './profile.js';
+import { documentIsLogin, safeQueryAll } from './profile.js';
 import { urlPattern } from './sanitize.js';
 import { matchUrlRule, URL_RULE_IDS } from './url-rules.js';
 
@@ -217,7 +217,8 @@ export async function collectCase({
           continue;
         }
         const res = got.res;
-        if (res.status === 401) throw new Stop('session_expired');
+        // An expired PJe session often answers 200 with the login form, which must never become a document.
+        if (res.status === 401 || (res.doc && documentIsLogin(res.doc, [bound]))) throw new Stop('session_expired');
         if (res.status === 403) {
           item.state = 'restricted';
           item.detail = 'http 403';
