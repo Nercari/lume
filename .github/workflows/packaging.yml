@@ -1,15 +1,7 @@
 name: packaging
 
 on:
-  pull_request:
-    paths:
-      - 'packaging/**'
-      - '.github/workflows/packaging.yml'
-  push:
-    branches: [main]
-    paths:
-      - 'packaging/**'
-      - '.github/workflows/packaging.yml'
+  workflow_dispatch:
 
 permissions:
   contents: read

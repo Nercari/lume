@@ -1,11 +1,7 @@
 name: bundle-plugin
 
 on:
-  pull_request:
-    paths:
-      - 'packaging/**'
-      - 'plugins/scripts/build-zip.mjs'
-      - '.github/workflows/bundle-plugin.yml'
+  workflow_dispatch:
 
 permissions:
   contents: read

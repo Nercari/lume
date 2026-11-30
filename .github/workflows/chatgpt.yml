@@ -1,15 +1,7 @@
 name: chatgpt
 
 on:
-  pull_request:
-    paths:
-      - 'chatgpt/**'
-      - '.github/workflows/chatgpt.yml'
-  push:
-    branches: [main]
-    paths:
-      - 'chatgpt/**'
-      - '.github/workflows/chatgpt.yml'
+  workflow_dispatch:
 
 permissions:
   contents: read

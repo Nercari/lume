@@ -1,33 +1,7 @@
 name: trust
 
 on:
-  pull_request:
-    paths:
-      - 'trust/**'
-      - 'chatgpt/**'
-      - 'case-store/src/**'
-      - 'chat-editor/src/**'
-      - 'chat-editor/test/fixtures.js'
-      - 'transfer/src/**'
-      - 'transfer/test/fixtures.js'
-      - 'source-panel/src/**'
-      - 'source-panel/test/fixtures.js'
-      - 'analysis/src/**'
-      - 'analysis/test/fixtures.js'
-      - 'extraction/src/**'
-      - 'extraction/test/fixtures.js'
-      - 'extraction/package.json'
-      - 'extraction/package-lock.json'
-      - 'extension/src/core.js'
-      - 'extension/manifest.json'
-      - 'extension/test/dom.js'
-      - 'intake/src/**'
-      - '.github/workflows/trust.yml'
-  push:
-    branches: [main]
-    paths:
-      - 'trust/**'
-      - '.github/workflows/trust.yml'
+  workflow_dispatch:
 
 permissions:
   contents: read

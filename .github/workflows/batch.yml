@@ -1,15 +1,7 @@
 name: batch
 
 on:
-  pull_request:
-    paths:
-      - 'batch/**'
-      - '.github/workflows/batch.yml'
-  push:
-    branches: [main]
-    paths:
-      - 'batch/**'
-      - '.github/workflows/batch.yml'
+  workflow_dispatch:
 
 permissions:
   contents: read

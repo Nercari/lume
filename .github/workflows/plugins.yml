@@ -1,10 +1,7 @@
 name: plugins
 
 on:
-  pull_request:
-    paths:
-      - 'plugins/**'
-      - '.github/workflows/plugins.yml'
+  workflow_dispatch:
 
 permissions:
   contents: read

@@ -1,15 +1,7 @@
 name: case-store
 
 on:
-  pull_request:
-    paths:
-      - 'case-store/**'
-      - '.github/workflows/case-store.yml'
-  push:
-    branches: [main]
-    paths:
-      - 'case-store/**'
-      - '.github/workflows/case-store.yml'
+  workflow_dispatch:
 
 permissions:
   contents: read

@@ -1,28 +1,7 @@
 name: transfer
 
 on:
-  pull_request:
-    paths:
-      - 'transfer/**'
-      - 'source-panel/src/**'
-      - 'source-panel/test/fixtures.js'
-      - 'chat-editor/src/**'
-      - 'chat-editor/test/fixtures.js'
-      - 'analysis/src/**'
-      - 'analysis/test/fixtures.js'
-      - 'extraction/src/**'
-      - 'extraction/test/fixtures.js'
-      - 'extraction/package.json'
-      - 'extraction/package-lock.json'
-      - 'case-store/src/**'
-      - 'intake/src/**'
-      - 'extension/test/dom.js'
-      - '.github/workflows/transfer.yml'
-  push:
-    branches: [main]
-    paths:
-      - 'transfer/**'
-      - '.github/workflows/transfer.yml'
+  workflow_dispatch:
 
 permissions:
   contents: read

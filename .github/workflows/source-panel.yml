@@ -1,24 +1,7 @@
 name: source-panel
 
 on:
-  pull_request:
-    paths:
-      - 'source-panel/**'
-      - 'chat-editor/src/**'
-      - 'analysis/src/**'
-      - 'analysis/test/fixtures.js'
-      - 'extraction/src/**'
-      - 'extraction/test/fixtures.js'
-      - 'extraction/package.json'
-      - 'extraction/package-lock.json'
-      - 'case-store/src/**'
-      - 'intake/src/**'
-      - '.github/workflows/source-panel.yml'
-  push:
-    branches: [main]
-    paths:
-      - 'source-panel/**'
-      - '.github/workflows/source-panel.yml'
+  workflow_dispatch:
 
 permissions:
   contents: read

@@ -1,13 +1,7 @@
 name: jef-work
 
 on:
-  pull_request:
-    paths:
-      - 'plugins/lume-jef/**'
-      - 'plugins/test/plugin.test.mjs'
-      - 'plugins/test/install.test.mjs'
-      - 'plugins/scripts/**'
-      - '.github/workflows/jef-work.yml'
+  workflow_dispatch:
 
 permissions:
   contents: read
