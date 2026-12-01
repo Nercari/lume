@@ -2,7 +2,7 @@ import { createOcrSession, createTesseractWorker, renderPdfPage } from '../../ma
 import { segmentAutos, setWorkerSrc } from '../../manual/src/segment.js';
 import { joinChunks } from './chunks.js';
 import { caseViewUrl, renderCaseParts } from './case-view.js';
-import { expiredStop, failedTitle, readyTitle, studyingTitle } from './page-trigger.js';
+import { failedTitle, readyTitle, studyingTitle, studyStop } from './page-trigger.js';
 import { processCollected } from './study-run.js';
 import { getAccess } from './siwc-client.js';
 import { createResponse, listModels, modelPreferenceKey } from './responses.js';
@@ -151,10 +151,10 @@ port.onMessage.addListener(async (msg) => {
     const flagged = msg.sigilo === true || (msg.items ?? []).some((item) => item?.sigilo === true);
     presentSigilo($('sigilo'), flagged);
     if (ctrl.signal.aborted) return;
-    const expired = expiredStop(msg);
-    if (expired) {
+    const stopped = studyStop(msg);
+    if (stopped) {
       $('cancel').disabled = true;
-      outcome('failed', expired);
+      outcome('failed', stopped);
       return;
     }
     try {
