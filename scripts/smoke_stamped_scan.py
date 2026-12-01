@@ -13,7 +13,9 @@ const rep = reconcile({ status: 'complete', items: [{ ...item, state: 'processed
 console.log(`gaps: ${JSON.stringify(r.gaps.map((g) => [g.page, g.reason]))}`);
 console.log(`document status: ${rep.documents[0].status}`);
 console.log(`pagesTextPartial: ${rep.coverage.pagesTextPartial}`);
-if (rep.documents[0].status !== 'partial' || r.gaps[0]?.reason !== 'text_layer_partial') process.exit(1);
+const detected = r.gaps.length === 1 && r.gaps[0].reason === 'text_layer_partial'
+  && r.gaps[0].detail.startsWith('page is mostly an image');
+if (!detected || rep.documents[0].status !== 'partial' || rep.coverage.pagesTextPartial !== 1) process.exit(1);
 """
 
 extraction = Path(__file__).resolve().parent.parent / "extraction"
