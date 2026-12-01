@@ -37,12 +37,17 @@ case is deleted or expires (#7 rules).
 A gap is `{ docId, version, page | null, reason, detail }`. `page: null` means the whole
 document. Reasons (`GAP_REASONS`): `restricted`, `missing`, `fetch_failed`, `not_read`,
 `unsupported_media`, `corrupt_file`, `unreadable_page`, `page_failed`, `ocr_failed`,
-`page_count_mismatch`, `extraction_error`, `excluded_from_transmission`.
+`page_count_mismatch`, `extraction_error`, `text_layer_partial`, `excluded_from_transmission`.
 
 - Each document has its own `try`. A corrupt or failed document makes a gap for that document
   only.
 - A page without a text layer goes to OCR when an engine and a page renderer exist. If not, it is
   an `unreadable_page` gap.
+- A stamped scan has a page-sized image and only a footer as text. A page with an image that
+  covers at least half of it and under 300 characters of text keeps its text and also gets a
+  `text_layer_partial` gap, so the missing body is visible. `reconcile` counts it in
+  `pagesTextPartial` and marks the document `partial`. Both limits are uncalibrated and need the
+  real scans from #3. OCR of such a page is not done yet (follow-up).
 - A file with fewer pages than the inventory says gets one `page_count_mismatch` gap per
   missing page.
 - `forTransmission(passages, exclude)` keeps policy-excluded text out of model calls and returns
